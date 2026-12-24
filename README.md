@@ -41,5 +41,3 @@ Or in VS Code, choose **File > Open Folder...** and select the `CryptoBoard` dir
 - `js/chart-engine.js`: HiDPI 2D canvas chart with Area/Candle morphing, overlays, live tick tweening, and crosshair HUD.
 - `js/cards.js`: Search, filter, sort, favorite toggle, and in-place live DOM/sparkline card updater.
 - `js/app.js`: Stateless session state and event coordination.
-- `DESIGN.md`: Visual direction, dials, color tokens, and decision rationale.
-- `antislop.md`: Quality filter rules (wired via `AGENTS.md` and `GEMINI.md`).
