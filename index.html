@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CryptoBoard: Live Market Charts</title>
+  <meta name="description" content="Real-time cryptocurrency price charts with morphing Area and Candlestick views, terminal decode axis transitions, and live market cards.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">CB</span>
+        <span class="brand-name">CRYPTOBOARD</span>
+      </div>
+
+      <div class="header-controls">
+        <div id="connection-status" class="status-pill status-connecting" role="status" aria-live="polite">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="connection-label">CONNECTING</span>
+        </div>
+
+        <button id="pause-feed-btn" type="button" class="header-btn" aria-pressed="false" aria-label="Pause live market updates">
+          <span id="pause-feed-label">Pause Feed</span>
+        </button>
+
+        <button id="header-retry-btn" type="button" class="header-btn header-btn-retry" hidden>
+          Retry
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-main">
+    <section class="chart-panel" aria-label="Interactive live cryptocurrency chart">
+      <div class="hero-bar">
+        <div class="hero-identity">
+          <div id="hero-logo-wrap" class="coin-logo-wrap hero-logo-wrap">
+            <img id="hero-logo" class="coin-logo-img" src="assets/logos/btc.png" alt="" width="44" height="44" fetchpriority="high">
+            <span id="hero-monogram" class="coin-logo-fallback" aria-hidden="true" hidden>BTC</span>
+          </div>
+          <div class="hero-title-group">
+            <h1 class="hero-heading">
+              <span id="hero-name" class="hero-name">Bitcoin</span>
+              <span id="hero-pair" class="hero-pair">BTC / USDT</span>
+            </h1>
+            <div class="hero-price-row">
+              <span id="hero-price" class="hero-price mono">--</span>
+              <span id="hero-change-24h" class="delta-badge mono" title="24 hour change">--</span>
+              <span id="hero-change-period" class="period-delta mono">--</span>
+            </div>
+          </div>
+        </div>
+
+        <dl class="hero-stats">
+          <div class="stat-item">
+            <dt class="stat-label">24H HIGH</dt>
+            <dd id="hero-high" class="stat-value mono">--</dd>
+          </div>
+          <div class="stat-item">
+            <dt class="stat-label">24H LOW</dt>
+            <dd id="hero-low" class="stat-value mono">--</dd>
+          </div>
+          <div class="stat-item">
+            <dt class="stat-label">24H VOL</dt>
+            <dd id="hero-volume" class="stat-value mono">--</dd>
+          </div>
+        </dl>
+      </div>
+
+      <div class="chart-toolbar" role="toolbar" aria-label="Chart filters and display controls">
+        <div class="toolbar-group" role="group" aria-label="Timeframe">
+          <button type="button" class="tf-btn" data-timeframe="1H" aria-pressed="false">1H</button>
+          <button type="button" class="tf-btn" data-timeframe="6H" aria-pressed="false">6H</button>
+          <button type="button" class="tf-btn active" data-timeframe="24H" aria-pressed="true">24H</button>
+          <button type="button" class="tf-btn" data-timeframe="7D" aria-pressed="false">7D</button>
+          <button type="button" class="tf-btn" data-timeframe="30D" aria-pressed="false">30D</button>
+          <button type="button" class="tf-btn" data-timeframe="1Y" aria-pressed="false">1Y</button>
+        </div>
+
+        <div class="toolbar-right">
+          <div class="toolbar-group" role="group" aria-label="Chart type">
+            <button type="button" class="mode-btn active" data-mode="area" aria-pressed="true">Area</button>
+            <button type="button" class="mode-btn" data-mode="candle" aria-pressed="false">Candle</button>
+          </div>
+
+          <div class="toolbar-group" role="group" aria-label="Chart overlays">
+            <button id="toggle-volume-btn" type="button" class="overlay-btn" aria-pressed="false">Volume</button>
+            <button id="toggle-hilow-btn" type="button" class="overlay-btn" aria-pressed="false">24h Hi/Lo</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="chart-stage" class="chart-stage">
+        <div class="chart-plot-wrap">
+          <canvas id="main-chart-canvas" class="main-chart-canvas" aria-label="Live price chart for selected cryptocurrency"></canvas>
+          <div id="chart-tooltip" class="chart-tooltip" role="status" aria-live="off" hidden></div>
+        </div>
+
+        <div id="y-axis-rail" class="y-axis-rail" aria-hidden="true">
+          <div id="y-axis-ticks" class="y-axis-ticks"></div>
+          <div id="live-price-tag" class="live-price-tag mono" hidden>--</div>
+          <div id="hover-price-tag" class="hover-price-tag mono" hidden>--</div>
+        </div>
+
+        <div id="x-axis-rail" class="x-axis-rail" aria-hidden="true">
+          <div id="x-axis-ticks" class="x-axis-ticks"></div>
+          <div id="hover-time-tag" class="hover-time-tag mono" hidden>--</div>
+        </div>
+
+        <div id="chart-overlay" class="chart-overlay" role="status" aria-live="polite" hidden>
+          <div class="overlay-content">
+            <p id="chart-overlay-text" class="overlay-text">Loading live chart data...</p>
+            <button id="chart-retry-btn" type="button" class="overlay-retry-btn" hidden>Retry</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="market-section" aria-labelledby="market-heading">
+      <div class="market-toolbar">
+        <div class="market-heading-group">
+          <h2 id="market-heading" class="market-heading">Markets</h2>
+          <span id="market-count" class="market-count mono">16 pairs</span>
+        </div>
+
+        <div class="search-field-wrap">
+          <label for="coin-search" class="sr-only">Search cryptocurrencies by name or ticker</label>
+          <input id="coin-search" type="search" class="search-input" placeholder="Search coin or ticker..." autocomplete="off" spellcheck="false">
+          <kbd class="search-shortcut" aria-hidden="true">/</kbd>
+          <button id="search-clear-btn" type="button" class="search-clear-btn" aria-label="Clear search" hidden>&times;</button>
+        </div>
+
+        <div class="market-controls-right">
+          <div class="filter-group" role="group" aria-label="Filter markets">
+            <button type="button" class="filter-btn active" data-filter="all" aria-pressed="true">All</button>
+            <button type="button" class="filter-btn" data-filter="gainers" aria-pressed="false">Gainers</button>
+            <button type="button" class="filter-btn" data-filter="losers" aria-pressed="false">Losers</button>
+            <button type="button" class="filter-btn" data-filter="favorites" aria-pressed="false">
+              Favorites <span id="fav-count" class="fav-count mono">0</span>
+            </button>
+          </div>
+
+          <div class="sort-wrap">
+            <label for="coin-sort" class="sort-label">Sort</label>
+            <select id="coin-sort" class="sort-select">
+              <option value="default">Default</option>
+              <option value="price">Price: High to Low</option>
+              <option value="change">24h %: High to Low</option>
+              <option value="volume">Volume: High to Low</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div id="crypto-cards-grid" class="cards-grid" aria-live="off"></div>
+
+      <div id="cards-empty-state" class="empty-state" hidden>
+        <p class="empty-state-title">No matching cryptocurrencies</p>
+        <p id="empty-state-detail" class="empty-state-detail">Try a different search term or clear your active filter.</p>
+        <button id="reset-filters-btn" type="button" class="reset-btn">Reset Filters</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p class="footer-note">Live market feed via Binance public market-data mirror (USDT pairs). Stateless session: favorites and filters reset on reload.</p>
+  </footer>
+
+  <script src="js/config.js" defer></script>
+  <script src="js/format.js" defer></script>
+  <script src="js/scramble.js" defer></script>
+  <script src="js/api.js" defer></script>
+  <script src="js/chart-engine.js" defer></script>
+  <script src="js/cards.js" defer></script>
+  <script src="js/app.js" defer></script>
+</body>
+</html>
